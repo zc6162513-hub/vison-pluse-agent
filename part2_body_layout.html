@@ -1,0 +1,655 @@
+<body class="h-screen flex flex-col overflow-hidden selection:bg-blue-500/30">
+  <!-- ======================= 顶部企业级全局命令栏 ======================= -->
+  <header class="vp-panel h-[52px] shrink-0 px-3 sm:px-4 flex items-center justify-between gap-2 z-30 border-t-0 border-x-0">
+    <!-- 左侧：侧边栏开关 + 品牌与运行状态 -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="btnToggleSidebar" type="button" class="vp-btn vp-btn-ghost p-2" title="切换工作区侧边栏 (Ctrl+B)" aria-label="切换工作区侧边栏">
+        <i data-lucide="panel-left" class="w-4 h-4"></i>
+      </button>
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="scan-eye" class="w-4 h-4"></i>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-sm font-semibold tracking-tight truncate">VisionPulse</h1>
+          <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/25">
+            ENTERPRISE v2.4
+          </span>
+          <span id="agentStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-500 border border-emerald-500/25 tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            就绪
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中部：全局命令面板触发器 (Ctrl+K) -->
+    <button id="btnCommandPalette" type="button" class="hidden md:flex items-center justify-between gap-6 px-3 py-1.5 rounded-lg vp-subtle hover:border-blue-500/40 text-xs transition-all w-[300px] lg:w-[360px]" style="color: var(--text-secondary);">
+      <span class="flex items-center gap-2 truncate">
+        <i data-lucide="search" class="w-3.5 h-3.5 shrink-0"></i>
+        <span class="truncate">搜索命令、切换模型、执行目标检测...</span>
+      </span>
+      <kbd class="px-1.5 py-0.5 rounded text-[10px] font-mono vp-panel shrink-0" style="color: var(--text-muted);">Ctrl K</kbd>
+    </button>
+
+    <!-- 右侧：推理引擎、报告导出、主题、架构与引导 -->
+    <div id="headerControls" class="flex items-center gap-1.5 shrink-0">
+      <button id="btnEngineModal" type="button" class="vp-btn vp-btn-secondary px-2.5 py-1.5" title="配置推理引擎与多模态 API">
+        <span id="engineDot" class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+        <span id="engineLabel" class="max-w-[130px] truncate">离线视觉引擎 Pro</span>
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 opacity-65"></i>
+      </button>
+
+      <!-- 报告导出下拉组 -->
+      <div class="relative">
+        <button id="btnExportMenu" type="button" class="vp-btn vp-btn-secondary px-2.5 py-1.5" title="导出分析报告与标注图像" aria-haspopup="true" aria-expanded="false">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">导出</span>
+          <i data-lucide="chevron-down" class="w-3 h-3 opacity-60"></i>
+        </button>
+        <div id="exportDropdown" class="hidden absolute right-0 mt-1.5 w-56 rounded-xl vp-panel p-1.5 z-50 shadow-2xl" role="menu">
+          <button id="btnExportMd" type="button" class="w-full text-left px-2.5 py-2 rounded-lg text-xs vp-btn-ghost flex items-center justify-between" role="menuitem">
+            <span class="flex items-center gap-2"><i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-500"></i>Markdown 审计报告</span>
+            <span class="text-[10px] font-mono opacity-60">.md</span>
+          </button>
+          <button id="btnExportJson" type="button" class="w-full text-left px-2.5 py-2 rounded-lg text-xs vp-btn-ghost flex items-center justify-between" role="menuitem">
+            <span class="flex items-center gap-2"><i data-lucide="braces" class="w-3.5 h-3.5 text-amber-500"></i>JSON 遥测数据包</span>
+            <span class="text-[10px] font-mono opacity-60">.json</span>
+          </button>
+          <button id="btnExportPng" type="button" class="w-full text-left px-2.5 py-2 rounded-lg text-xs vp-btn-ghost flex items-center justify-between" role="menuitem">
+            <span class="flex items-center gap-2"><i data-lucide="image-down" class="w-3.5 h-3.5 text-emerald-500"></i>带标注合成图像</span>
+            <span class="text-[10px] font-mono opacity-60">.png</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="btnThemeToggle" type="button" class="vp-btn vp-btn-ghost p-2" title="切换亮色 / 暗色主题" aria-label="切换亮暗主题">
+        <i id="themeIconDark" data-lucide="sun" class="w-4 h-4"></i>
+        <i id="themeIconLight" data-lucide="moon" class="w-4 h-4 hidden"></i>
+      </button>
+
+      <button id="btnArchModal" type="button" class="vp-btn vp-btn-ghost p-2" title="系统架构与快捷键指南 (?)" aria-label="架构与快捷键">
+        <i data-lucide="cpu" class="w-4 h-4"></i>
+      </button>
+
+      <button id="btnReplayTour" type="button" class="vp-btn vp-btn-ghost px-2.5 py-1.5 text-blue-500" title="重新播放产品交互导览">
+        <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+        <span class="hidden xl:inline">导览</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 移动端工作台视图切换栏 (<1024px 可见) -->
+  <nav class="lg:hidden vp-panel border-t-0 border-x-0 px-3 py-1.5 grid grid-cols-3 gap-1.5 shrink-0 z-20" aria-label="移动端面板切换">
+    <button type="button" data-mobile-pane="sidebar" class="mobile-pane-btn vp-btn vp-btn-ghost py-1.5 text-xs">
+      <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i> 图像与会话
+    </button>
+    <button type="button" data-mobile-pane="canvas" class="mobile-pane-btn vp-btn vp-btn-ghost active py-1.5 text-xs">
+      <i data-lucide="scan" class="w-3.5 h-3.5"></i> 视觉工作台
+    </button>
+    <button type="button" data-mobile-pane="chat" class="mobile-pane-btn vp-btn vp-btn-ghost py-1.5 text-xs">
+      <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> 智能体问答
+    </button>
+  </nav>
+
+  <!-- ======================= 三栏核心企业级工作区 ======================= -->
+  <main class="flex-1 flex min-h-0 overflow-hidden relative">
+    <!-- 1. 左侧：资产接入与多会话持久化侧边栏 -->
+    <aside id="workspaceSidebar" class="hidden lg:flex flex-col w-full lg:w-[272px] shrink-0 vp-panel border-y-0 border-l-0 p-3 gap-3 overflow-y-auto thin-scroll z-20">
+      <!-- 新建会话 -->
+      <button id="btnNewSession" type="button" class="vp-btn vp-btn-primary w-full py-2 text-xs font-semibold">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>新建视觉分析会话</span>
+      </button>
+
+      <!-- 图像接入源 -->
+      <div id="tourInputArea" class="vp-elevated rounded-xl p-2.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">图像采集源</span>
+          <span class="text-[10px] font-mono" style="color: var(--text-muted);">≤ 20MB</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1 p-0.5 rounded-lg vp-subtle">
+          <button id="tabUpload" type="button" class="vp-btn vp-btn-ghost active py-1.5 text-[11px]">
+            <i data-lucide="upload" class="w-3 h-3"></i> 本地
+          </button>
+          <button id="tabUrl" type="button" class="vp-btn vp-btn-ghost py-1.5 text-[11px]">
+            <i data-lucide="link-2" class="w-3 h-3"></i> 链接
+          </button>
+          <button id="btnOpenCamera" type="button" class="vp-btn vp-btn-ghost py-1.5 text-[11px]">
+            <i data-lucide="camera" class="w-3 h-3"></i> 实拍
+          </button>
+        </div>
+
+        <!-- 本地文件拖拽上传 -->
+        <div id="panelUpload">
+          <div id="dropZone" tabindex="0" role="button" aria-label="点击或拖拽上传本地图像" class="rounded-lg border border-dashed p-3 text-center cursor-pointer transition-all hover:border-blue-500/70" style="border-color: var(--border-strong); background: var(--bg-panel);">
+            <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+            <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center mx-auto mb-1.5">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+            </div>
+            <p class="text-[11px] font-medium">点击选择、拖拽或 <kbd class="px-1 py-0.5 rounded text-[10px] font-mono vp-subtle">Ctrl+V</kbd></p>
+            <p class="text-[10px] mt-0.5" style="color: var(--text-muted);">支持 JPG / PNG / WebP / GIF</p>
+          </div>
+        </div>
+
+        <!-- 远程 URL 直链输入 -->
+        <div id="panelUrl" class="hidden flex-col gap-2">
+          <div class="flex gap-1.5">
+            <input id="urlInput" type="url" placeholder="https://example.com/image.jpg" class="flex-1 min-w-0 rounded-lg px-2.5 py-1.5 text-xs vp-panel focus:outline-none focus:border-blue-500" />
+            <button id="btnLoadUrl" type="button" class="vp-btn vp-btn-primary px-2.5 py-1.5 text-xs shrink-0">载入</button>
+          </div>
+          <div class="flex items-center justify-between text-[10px]" style="color: var(--text-muted);">
+            <span>支持 CORS 探测与自动回退</span>
+            <button id="btnTestBrokenUrl" type="button" class="text-rose-500 hover:underline">断链容错演练</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 标准校准样本图库 -->
+      <div id="tourSampleFeatures" class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between px-0.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">校准样本图库</span>
+          <span class="text-[10px]" style="color: var(--text-muted);">含预标定空间框</span>
+        </div>
+        <div id="sampleGrid" class="grid grid-cols-3 gap-1.5"></div>
+      </div>
+
+      <!-- 持久化历史会话列表 -->
+      <div class="flex-1 flex flex-col min-h-[140px] gap-1.5 pt-1 border-t" style="border-color: var(--border-default);">
+        <div class="flex items-center justify-between px-0.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">工作区会话记录</span>
+          <button id="btnClearAllSessions" type="button" class="text-[10px] hover:text-rose-500 transition-colors" style="color: var(--text-muted);" title="清空全部历史记录">清空</button>
+        </div>
+        <div id="sessionList" class="flex-1 overflow-y-auto thin-scroll flex flex-col gap-1 pr-0.5"></div>
+      </div>
+    </aside>
+
+    <!-- 2. 中栏：交互式视觉画布与信号遥测工作台 -->
+    <section id="visionCanvasPane" class="flex-1 flex flex-col min-w-0 min-h-0 relative" style="background: var(--bg-canvas);">
+      <!-- 画布专业工具栏 -->
+      <div id="canvasToolbar" class="vp-panel border-t-0 border-x-0 px-2.5 py-1.5 flex items-center justify-between gap-1.5 flex-nowrap overflow-x-auto thin-scroll z-20">
+        <!-- 交互模式与空间工具 -->
+        <div class="flex items-center gap-0.5 shrink-0">
+          <button id="toolPan" type="button" class="vp-btn vp-btn-ghost active px-2 py-1.5" title="平移与缩放画布 (快捷键 V)">
+            <i data-lucide="hand" class="w-3.5 h-3.5"></i>
+            <span class="hidden 2xl:inline">平移</span>
+          </button>
+          <button id="toolRoi" type="button" class="vp-btn vp-btn-ghost px-2 py-1.5" title="框选局部感兴趣区域进行显微追问 (快捷键 R)">
+            <i data-lucide="crop" class="w-3.5 h-3.5 text-amber-500"></i>
+            <span class="hidden 2xl:inline">局部框选</span>
+          </button>
+          <button id="toolLoupe" type="button" class="vp-btn vp-btn-ghost px-2 py-1.5" title="像素级放大镜与 HEX 取色器 (快捷键 I)">
+            <i data-lucide="pipette" class="w-3.5 h-3.5 text-sky-500"></i>
+            <span class="hidden 2xl:inline">取色仪</span>
+          </button>
+
+          <span class="h-4 w-[1px] mx-0.5" style="background: var(--border-default);"></span>
+
+          <button id="btnToggleBbox" type="button" class="vp-btn vp-btn-ghost active px-2 py-1.5" title="显示 / 隐藏 2D 空间目标检测框 (快捷键 B)">
+            <i data-lucide="scan-search" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <span class="hidden 2xl:inline">目标框</span>
+            <span id="bboxCountBadge" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-500 tabular-nums">0</span>
+          </button>
+          <button id="btnRunDetectQuick" type="button" class="vp-btn vp-btn-secondary px-2 py-1.5 text-[11px]" title="立即对当前图像运行 2D 目标定位">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-blue-500"></i>
+            <span>运行检测</span>
+          </button>
+          <button id="btnToggleGrid" type="button" class="vp-btn vp-btn-ghost p-1.5" title="开关三分构图参考网格 (快捷键 G)" aria-label="构图网格">
+            <i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnRotateImg" type="button" class="vp-btn vp-btn-ghost p-1.5" title="顺时针旋转 90°" aria-label="顺时针旋转">
+            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- 缩放比例控制器 -->
+        <div class="flex items-center gap-0.5 tabular-nums shrink-0">
+          <button id="btnZoomOut" type="button" class="vp-btn vp-btn-ghost p-1.5" title="缩小 (-)" aria-label="缩小">
+            <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnZoomReset" type="button" class="vp-btn vp-btn-ghost px-2 py-1 font-mono text-[11px] min-w-[52px]" title="点击复位自适应比例">
+            100%
+          </button>
+          <button id="btnZoomIn" type="button" class="vp-btn vp-btn-ghost p-1.5" title="放大 (+)" aria-label="放大">
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnZoomActual" type="button" class="vp-btn vp-btn-ghost px-1.5 py-1 font-mono text-[11px]" title="1:1 原始像素尺寸">
+            1:1
+          </button>
+        </div>
+      </div>
+
+      <!-- 图像加载异常内联告警横幅 -->
+      <div id="imageErrorBanner" class="hidden mx-3 mt-2.5 rounded-xl bg-rose-500/12 border border-rose-500/35 px-3.5 py-2.5 text-xs flex items-start gap-2.5 z-30" role="alert">
+        <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i>
+        <div class="flex-1 min-w-0">
+          <p id="imageErrorTitle" class="font-semibold text-rose-500">图像载入异常</p>
+          <p id="imageErrorDesc" class="text-[11px] mt-0.5 leading-relaxed" style="color: var(--text-primary);"></p>
+        </div>
+        <button id="btnDismissImgError" type="button" class="vp-btn vp-btn-ghost p-1" aria-label="关闭告警">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- 交互式画布视口 -->
+      <div id="imageStage" class="canvas-backdrop flex-1 flex items-center justify-center select-none">
+        <!-- 空状态占位 -->
+        <div id="stageEmptyState" class="flex flex-col items-center justify-center text-center p-6 gap-2.5 z-10">
+          <div class="w-12 h-12 rounded-2xl vp-panel flex items-center justify-center" style="color: var(--text-muted);">
+            <i data-lucide="image-off" class="w-5 h-5"></i>
+          </div>
+          <p id="stageEmptyTitle" class="text-xs font-semibold">当前画布暂无有效图像</p>
+          <p id="stageEmptySub" class="text-[11px] max-w-[260px]" style="color: var(--text-secondary);">
+            可在左侧拖拽上传本地图片、粘贴直链、调用相机实拍，或一键选择校准样本图库
+          </p>
+        </div>
+
+        <!-- 解码加载遮罩 -->
+        <div id="imgLoadingOverlay" class="hidden absolute inset-0 backdrop-blur-sm flex flex-col items-center justify-center gap-2.5 z-30" style="background: var(--backdrop-mask);">
+          <div class="w-8 h-8 rounded-full border-2 border-blue-500/25 border-t-blue-500 animate-spin"></div>
+          <span class="text-xs font-medium text-white">正在解码图像矩阵与校验色彩通道...</span>
+        </div>
+
+        <!-- 缩放与旋转变换层 -->
+        <div id="canvasTransformLayer" class="hidden">
+          <img id="previewImage" src="" alt="视觉分析主图像" draggable="false" class="block max-w-none select-none" />
+          <!-- 三分构图线 -->
+          <div id="gridOverlay" class="rule-of-thirds"></div>
+          <!-- 2D Bounding Box 空间标注层 -->
+          <div id="bboxOverlayLayer" class="absolute inset-0 pointer-events-none"></div>
+          <!-- ROI 局部框选层 -->
+          <div id="roiSelectionBox" class="hidden">
+            <span id="roiDimTag" class="roi-badge">0 × 0</span>
+          </div>
+          <!-- 神经扫描动效层 -->
+          <div id="scanOverlay" class="scan-overlay">
+            <div class="scan-beam"></div>
+          </div>
+        </div>
+
+        <!-- 左上角浮动源徽章与操作提示 -->
+        <div class="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5 pointer-events-none">
+          <span id="imageSourceTag" class="hidden px-2.5 py-1 rounded-lg vp-panel text-[11px] font-medium shadow-md"></span>
+          <span id="canvasModeHint" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-semibold shadow-md"></span>
+        </div>
+
+        <!-- 扫描阶段胶囊 -->
+        <div id="scanPillWrap" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full vp-panel border-blue-500/50 text-xs font-medium shadow-xl">
+            <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
+            <span id="scanStatusText">正在扫描视觉特征...</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- 底部专业视觉遥测与可折叠直方图船坞 -->
+      <div id="telemetryDock" class="vp-panel border-b-0 border-x-0 z-20 shrink-0">
+        <!-- 常驻遥测摘要栏 -->
+        <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums">
+          <div class="flex items-center gap-2.5 flex-wrap" style="color: var(--text-secondary);">
+            <span>尺寸 <strong id="metaRes" class="font-mono font-semibold" style="color: var(--text-primary);">--</strong></span>
+            <span class="opacity-30">|</span>
+            <span>亮度 <strong id="metaBright" class="font-mono font-semibold" style="color: var(--text-primary);">--</strong></span>
+            <span class="opacity-30">|</span>
+            <span>对比度 <strong id="metaContrast" class="font-mono font-semibold" style="color: var(--text-primary);">--</strong></span>
+            <span class="opacity-30 hidden sm:inline">|</span>
+            <span class="hidden sm:inline">饱和度 <strong id="metaSat" class="font-mono font-semibold" style="color: var(--text-primary);">--</strong></span>
+            <span class="opacity-30">|</span>
+            <span>色温 <strong id="metaTone" class="font-semibold" style="color: var(--text-primary);">--</strong></span>
+            <span class="opacity-30 hidden xl:inline">|</span>
+            <span class="hidden xl:inline">焦点 <strong id="metaFocus" class="font-semibold" style="color: var(--text-primary);">--</strong></span>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <div id="paletteSwatches" class="flex items-center gap-1" title="点击任一主色块可复制 HEX 色值"></div>
+            <button id="btnToggleHistogram" type="button" class="vp-btn vp-btn-secondary px-2 py-1 text-[11px]" title="展开 / 收起 RGB 与亮度通道直方图">
+              <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-sky-500"></i>
+              <span>直方图</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 展开式 RGB/L 直方图与 3x3 显著性热力抽屉 -->
+        <div id="histogramDrawer" class="hidden px-3 pb-3 pt-2 border-t grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-stretch" style="border-color: var(--border-default);">
+          <div class="sm:col-span-7 vp-elevated rounded-lg p-2 flex flex-col justify-between gap-1">
+            <div class="flex items-center justify-between text-[10px]" style="color: var(--text-muted);">
+              <span class="font-semibold">RGB &amp; Luminance 通道直方图</span>
+              <span class="font-mono">0 — 255 (8-bit)</span>
+            </div>
+            <canvas id="histogramCanvas" width="420" height="84" class="w-full h-[74px] rounded"></canvas>
+          </div>
+          <div class="sm:col-span-5 vp-elevated rounded-lg p-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex flex-col gap-1 min-w-0">
+              <span class="text-[10px] font-semibold whitespace-nowrap" style="color: var(--text-muted);">九宫格边缘能量</span>
+              <div class="text-xs font-semibold whitespace-nowrap tabular-nums" id="metaEdgeDetail">复杂度 --</div>
+              <div class="text-[10px] leading-snug truncate" style="color: var(--text-secondary);" id="metaColorSpaceNote">sRGB 实时像素采样</div>
+            </div>
+            <div id="saliencyGrid" class="grid grid-cols-3 gap-1 w-14 h-14 shrink-0 p-1 rounded vp-subtle" title="3×3 空间梯度显著性分布"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 右栏：多模态智能体对话与结构化任务台 -->
+    <section id="agentCopilotPane" class="hidden lg:flex flex-col w-full lg:w-[440px] xl:w-[480px] shrink-0 vp-panel border-y-0 border-r-0 z-20 min-h-0">
+      <!-- 顶部任务模式切换与对话管理 -->
+      <div class="px-3 py-2 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-default);">
+        <div class="flex items-center gap-1 p-0.5 rounded-lg vp-subtle" role="tablist" aria-label="智能体工作模式">
+          <button id="modeQA" type="button" role="tab" aria-selected="true" class="vp-btn vp-btn-ghost active px-2.5 py-1.5 text-xs">
+            <i data-lucide="message-square" class="w-3.5 h-3.5"></i> 智能问答
+          </button>
+          <button id="modeDetect" type="button" role="tab" aria-selected="false" class="vp-btn vp-btn-ghost px-2.5 py-1.5 text-xs">
+            <i data-lucide="box-select" class="w-3.5 h-3.5"></i> 目标检测
+          </button>
+          <button id="modeExtract" type="button" role="tab" aria-selected="false" class="vp-btn vp-btn-ghost px-2.5 py-1.5 text-xs">
+            <i data-lucide="file-json-2" class="w-3.5 h-3.5"></i> 结构化提取
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="msgCountBadge" class="text-[11px] font-mono tabular-nums" style="color: var(--text-muted);">0 轮</span>
+          <button id="btnClearChat" type="button" class="vp-btn vp-btn-ghost px-2 py-1 text-[11px]" title="清空当前会话问答记录">
+            <i data-lucide="eraser" class="w-3.5 h-3.5"></i> 清空
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 阶段实时管线遥测条 -->
+      <div id="pipelineBar" class="hidden mx-3 mt-2.5 rounded-xl vp-elevated p-2.5 shrink-0">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-semibold flex items-center gap-1.5 text-blue-500">
+            <i data-lucide="activity" class="w-3.5 h-3.5 animate-pulse"></i>
+            多模态推理管线
+          </span>
+          <span id="pipelineTelemetry" class="text-[10px] font-mono tabular-nums" style="color: var(--text-secondary);"></span>
+        </div>
+        <div class="grid grid-cols-4 gap-1" id="pipelineSteps">
+          <div data-step="0" class="pipe-step rounded px-1.5 py-1 vp-subtle text-[10px] flex items-center gap-1 truncate" style="color: var(--text-muted);">
+            <span class="pipe-dot w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0"></span><span class="truncate">1.校验</span>
+          </div>
+          <div data-step="1" class="pipe-step rounded px-1.5 py-1 vp-subtle text-[10px] flex items-center gap-1 truncate" style="color: var(--text-muted);">
+            <span class="pipe-dot w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0"></span><span class="truncate">2.编码</span>
+          </div>
+          <div data-step="2" class="pipe-step rounded px-1.5 py-1 vp-subtle text-[10px] flex items-center gap-1 truncate" style="color: var(--text-muted);">
+            <span class="pipe-dot w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0"></span><span class="truncate">3.推理</span>
+          </div>
+          <div data-step="3" class="pipe-step rounded px-1.5 py-1 vp-subtle text-[10px] flex items-center gap-1 truncate" style="color: var(--text-muted);">
+            <span class="pipe-dot w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0"></span><span class="truncate">4.流式</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 对话消息滚动流 -->
+      <div id="chatStream" class="flex-1 overflow-y-auto thin-scroll p-3 flex flex-col gap-3 min-h-0" aria-live="polite"></div>
+
+      <!-- 底部增强型提问器 -->
+      <div id="tourQuestionArea" class="p-3 border-t flex flex-col gap-2 shrink-0" style="border-color: var(--border-default);">
+        <!-- ROI 局部区域框选挂载卡片 -->
+        <div id="roiAttachmentBar" class="hidden rounded-lg px-2.5 py-1.5 bg-amber-500/10 border border-amber-500/35 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <img id="roiThumbImg" src="" alt="ROI 局部预览" class="w-8 h-8 rounded object-cover border border-amber-500/40 shrink-0 bg-black" />
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold text-amber-500 flex items-center gap-1">
+                <i data-lucide="scan-line" class="w-3 h-3"></i> 已锁定局部感兴趣区域 (ROI)
+              </div>
+              <div id="roiCoordText" class="text-[10px] font-mono truncate" style="color: var(--text-secondary);"></div>
+            </div>
+          </div>
+          <button id="btnClearRoi" type="button" class="vp-btn vp-btn-ghost p-1 text-amber-500" title="移除局部框选，恢复全图分析">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- 场景化快捷提示词胶囊 -->
+        <div id="quickPrompts" class="flex items-center gap-1.5 overflow-x-auto thin-scroll pb-0.5"></div>
+
+        <!-- 输入校验拦截提示 -->
+        <div id="questionErrorTip" class="hidden items-center gap-1.5 text-xs text-amber-500 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5" role="alert">
+          <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+          <span id="questionErrorText"></span>
+        </div>
+
+        <!-- 提问表单与中断按钮 -->
+        <form id="qaForm" class="flex items-end gap-2">
+          <div id="inputWrapper" class="flex-1 rounded-xl vp-elevated focus-within:border-blue-500 transition-colors">
+            <textarea id="questionInput" rows="2" placeholder="输入关于图像的任何问题（Enter 发送，Shift+Enter 换行）..." class="w-full bg-transparent px-3 py-2 text-xs sm:text-[13px] focus:outline-none resize-none leading-relaxed" style="color: var(--text-primary);"></textarea>
+          </div>
+          <button id="btnAsk" type="submit" class="vp-btn vp-btn-primary h-[54px] px-4 text-xs sm:text-sm font-semibold shrink-0">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>发送</span>
+          </button>
+          <button id="btnStopStream" type="button" class="hidden vp-btn vp-btn-danger h-[54px] px-3.5 text-xs font-semibold shrink-0" title="立即中止生成 (Esc)">
+            <i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i>
+            <span>停止</span>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= 像素级取色放大镜浮动 HUD ======================= -->
+  <div id="pixelLoupe" class="hidden">
+    <canvas id="loupeCanvas" width="122" height="84" class="w-full h-[84px] rounded border border-white/15 block mb-1.5" style="image-rendering: pixelated;"></canvas>
+    <div class="flex items-center justify-between text-[10px] font-mono tabular-nums">
+      <span id="loupeCoord" class="text-slate-400">X:0 Y:0</span>
+      <span class="flex items-center gap-1">
+        <span id="loupeSwatch" class="w-2.5 h-2.5 rounded-sm border border-white/30 inline-block"></span>
+        <strong id="loupeHex" class="text-white">#000000</strong>
+      </span>
+    </div>
+    <div class="text-[9px] text-slate-400 mt-0.5 text-center">点击左键复制 HEX 色值</div>
+  </div>
+
+  <!-- ======================= 全局通知 Toast 容器 ======================= -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ======================= Ctrl+K 全局命令面板 ======================= -->
+  <div id="commandPaletteModal" class="modal-backdrop z-[75] flex items-start justify-center pt-[12vh] p-4" role="dialog" aria-modal="true" aria-label="全局命令面板">
+    <div class="modal-panel rounded-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b flex items-center gap-2.5" style="border-color: var(--border-default);">
+        <i data-lucide="terminal" class="w-4 h-4 text-blue-500 shrink-0"></i>
+        <input id="cmdSearchInput" type="text" placeholder="输入命令关键字（如：目标检测、Gemini 4、切换主题、导出...）" class="flex-1 bg-transparent text-xs sm:text-sm focus:outline-none" style="color: var(--text-primary);" autocomplete="off" />
+        <kbd class="px-1.5 py-0.5 rounded text-[10px] font-mono vp-subtle" style="color: var(--text-muted);">ESC</kbd>
+      </div>
+      <div id="cmdList" class="max-h-[320px] overflow-y-auto thin-scroll p-1.5 flex flex-col gap-0.5" role="listbox"></div>
+      <div class="px-3.5 py-2 border-t flex items-center justify-between text-[10px]" style="border-color: var(--border-default); color: var(--text-muted);">
+        <span>↑↓ 导航 · Enter 执行</span>
+        <span>VisionPulse Command Center</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 四模推理引擎配置与连通性测试弹窗 ======================= -->
+  <div id="engineModal" class="modal-backdrop z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="engineModalTitle">
+    <div class="modal-panel rounded-2xl w-full max-w-xl p-5 flex flex-col gap-4 max-h-[90vh] overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-default);">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-500"></i>
+          <h3 id="engineModalTitle" class="text-sm font-semibold">多模态推理引擎与网关配置</h3>
+        </div>
+        <button id="btnCloseEngineModal" type="button" class="vp-btn vp-btn-ghost p-1" aria-label="关闭">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- 四种企业级引擎运行模式选择 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="engineModeCards">
+        <button type="button" data-engine-opt="local" class="engine-opt-card text-left p-3 rounded-xl vp-elevated transition-all">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold">离线视觉引擎 Pro</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-medium">零配置内置</span>
+          </div>
+          <p class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">客户端像素直方图、显著性空间检测、ROI 显微测算与校准样本深度语义。</p>
+        </button>
+
+        <button type="button" data-engine-opt="gemini" class="engine-opt-card text-left p-3 rounded-xl vp-elevated transition-all">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold">Google Gemini 4 官方直连</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500 font-medium">Interactions SSE</span>
+          </div>
+          <p class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">原生 <code class="font-mono">v1beta/interactions</code> 增量流式、有状态多轮记忆与 JSON Schema 2D 目标定位。</p>
+        </button>
+
+        <button type="button" data-engine-opt="gateway" class="engine-opt-card text-left p-3 rounded-xl vp-elevated transition-all">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold">企业本地网关代理</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500 font-medium">免前端暴露密钥</span>
+          </div>
+          <p class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">桥接后端 FastAPI 服务 (<code class="font-mono">/api/chat/stream</code>)，复用服务端 <code class="font-mono">.env</code> 托管密钥。</p>
+        </button>
+
+        <button type="button" data-engine-opt="openai" class="engine-opt-card text-left p-3 rounded-xl vp-elevated transition-all">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold">OpenAI 兼容视觉网关</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 font-medium">私有化 / vLLM</span>
+          </div>
+          <p class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">标准 <code class="font-mono">/v1/chat/completions</code> 多模态 SSE 流式协议，适配企业自建模型集群。</p>
+        </button>
+      </div>
+
+      <!-- 动态连接参数区 -->
+      <div id="engineParamPanel" class="hidden flex-col gap-3 vp-subtle rounded-xl p-3.5">
+        <div id="endpointFieldWrap" class="hidden">
+          <label for="cfgEndpoint" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">服务端 Endpoint URL</label>
+          <input id="cfgEndpoint" type="url" class="w-full rounded-lg vp-panel px-3 py-1.5 text-xs font-mono focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="cfgModelSelect" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">多模态模型标识</label>
+            <select id="cfgModelSelect" class="w-full rounded-lg vp-panel px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500">
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (默认均衡多模态)</option>
+              <option value="gemini-4-neon">gemini-4-neon (前沿智能极速响应)</option>
+              <option value="gemini-4-carbon">gemini-4-carbon (深度推理与复杂分析)</option>
+              <option value="gemini-4-argon">gemini-4-argon (高效交互推理)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (超低延迟轻量)</option>
+              <option value="custom">自定义模型名称...</option>
+            </select>
+            <input id="cfgCustomModel" type="text" placeholder="输入自定义模型 ID，如 gpt-4o" class="hidden mt-1.5 w-full rounded-lg vp-panel px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <div id="apiKeyFieldWrap">
+            <label for="cfgApiKey" class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">API 密钥 <span id="apiKeyOptionalHint" class="opacity-65">(网关可选)</span></label>
+            <input id="cfgApiKey" type="password" placeholder="粘贴 API Key" autocomplete="off" class="w-full rounded-lg vp-panel px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+          <label class="inline-flex items-center gap-1.5 text-[11px] cursor-pointer" style="color: var(--text-secondary);">
+            <input id="cfgRememberSession" type="checkbox" class="rounded border-slate-500" />
+            <span>在当前浏览器标签页会话暂存密钥 (SessionStorage)</span>
+          </label>
+          <button id="btnPingEngine" type="button" class="vp-btn vp-btn-secondary px-2.5 py-1 text-[11px]">
+            <i data-lucide="wifi" class="w-3 h-3 text-blue-500"></i>
+            <span>测试连通性</span>
+          </button>
+        </div>
+        <div id="pingResultBox" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg font-mono"></div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnCancelEngine" type="button" class="vp-btn vp-btn-secondary px-3.5 py-2 text-xs">取消</button>
+        <button id="btnSaveEngine" type="button" class="vp-btn vp-btn-primary px-4 py-2 text-xs font-semibold">保存并启用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= WebRTC 实时相机抓拍弹窗 ======================= -->
+  <div id="cameraModal" class="modal-backdrop z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
+    <div class="modal-panel rounded-2xl w-full max-w-lg p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b pb-2.5" style="border-color: var(--border-default);">
+        <div class="flex items-center gap-2">
+          <i data-lucide="camera" class="w-4 h-4 text-blue-500"></i>
+          <h3 id="cameraModalTitle" class="text-sm font-semibold">现场光学相机实时采集</h3>
+        </div>
+        <button id="btnCloseCameraModal" type="button" class="vp-btn vp-btn-ghost p-1" aria-label="关闭相机">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="relative aspect-video rounded-xl overflow-hidden bg-black flex items-center justify-center">
+        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-contain"></video>
+        <p id="cameraStatusMsg" class="absolute text-xs text-slate-400">正在请求摄像头访问权限...</p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnCancelCamera" type="button" class="vp-btn vp-btn-secondary px-3 py-1.5 text-xs">取消</button>
+        <button id="btnSnapPhoto" type="button" class="vp-btn vp-btn-primary px-4 py-1.5 text-xs font-semibold">
+          <i data-lucide="aperture" class="w-3.5 h-3.5"></i> 拍照并载入工作台
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 架构拓扑与快捷键参考弹窗 ======================= -->
+  <div id="archModal" class="modal-backdrop z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="archModalTitle">
+    <div class="modal-panel rounded-2xl w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b" style="border-color: var(--border-default);">
+        <div class="flex items-center gap-2">
+          <i data-lucide="layers" class="w-4 h-4 text-blue-500"></i>
+          <h3 id="archModalTitle" class="text-sm font-semibold">VisionPulse Enterprise 架构规范与快捷键速查</h3>
+        </div>
+        <button id="btnCloseArchModal" type="button" class="vp-btn vp-btn-ghost p-1" aria-label="关闭">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto thin-scroll flex flex-col gap-4 text-xs leading-relaxed" style="color: var(--text-secondary);">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div class="vp-elevated rounded-xl p-3">
+            <div class="font-semibold text-blue-500 mb-1">1. 信号采集与校验</div>
+            <p class="text-[11px]">支持文件/拖拽/剪贴板/远程 URL/WebRTC 相机，严格校验 MIME、体积与跨源像素可读性。</p>
+          </div>
+          <div class="vp-elevated rounded-xl p-3">
+            <div class="font-semibold text-sky-500 mb-1">2. 客户端遥测分析</div>
+            <p class="text-[11px]">离屏 Canvas 实时解算 RGB+L 直方图、3×3 Sobel 梯度显著性、ROI 高清子图裁剪与色板聚类。</p>
+          </div>
+          <div class="vp-elevated rounded-xl p-3">
+            <div class="font-semibold text-emerald-500 mb-1">3. 多模推理编排</div>
+            <p class="text-[11px]">原生对接 Gemini 4 <code class="font-mono">Interactions API</code> SSE 流式与 <code class="font-mono">previous_interaction_id</code> 状态链，支持随时中断。</p>
+          </div>
+          <div class="vp-elevated rounded-xl p-3">
+            <div class="font-semibold text-amber-500 mb-1">4. 空间接地与审计</div>
+            <p class="text-[11px]"><code class="font-mono">[0, 1000]</code> 归一化 2D 检测框双向联动、IndexedDB 多会话持久化与 Markdown/JSON/PNG 报告导出。</p>
+          </div>
+        </div>
+
+        <div class="vp-elevated rounded-xl p-3.5">
+          <h4 class="font-semibold mb-2" style="color: var(--text-primary);">全局键盘工作流快捷键</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2 gap-x-4 text-[11px]">
+            <div class="flex items-center justify-between"><span>全局命令面板</span><kbd class="px-1.5 py-0.5 rounded vp-subtle font-mono">Ctrl + K</kbd></div>
+            <div class="flex items-center justify-between"><span>折叠侧边栏</span><kbd class="px-1.5 py-0.5 rounded vp-subtle font-mono">Ctrl + B</kbd></div>
+            <div class="flex items-center justify-between"><span>粘贴图像载入</span><kbd class="px-1.5 py-0.5 rounded vp-subtle font-mono">Ctrl + V</kbd></div>
+            <div class="flex items-center justify-between"><span>平移检视模式</span><kbd class="px-1.5 py-0.5 rounded vp-subtle font-mono">V</kbd></div>
+            <div class="flex items-center justify-between"><span>局部框选 ROI</span><kbd class="px-1.5 py-0.5 rounded vp-subtle font-mono">R</kbd></div>
+            <div class="flex items-center justify-between"><span>像素取色放大镜</span><kbd class="px-1.5 py-0.5 rounded vp-subtle font-mono">I</kbd></div>
+            <div class="flex items-center justify-between"><span>显隐 2D 目标框</span><kbd class="px-1.5 py-0.5 rounded vp-subtle font-mono">B</kbd></div>
+            <div class="flex items-center justify-between"><span>三分构图参考线</span><kbd class="px-1.5 py-0.5 rounded vp-subtle font-mono">G</kbd></div>
+            <div class="flex items-center justify-between"><span>停止流式输出</span><kbd class="px-1.5 py-0.5 rounded vp-subtle font-mono">Esc</kbd></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 丝滑视口自适应新手引导层 ======================= -->
+  <div id="tourBackdrop" aria-hidden="true"></div>
+  <div id="tourSpotlight" class="hidden" aria-hidden="true"></div>
+  <div id="tourCard" class="hidden p-4" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <span id="tourStepBadge" class="inline-flex items-center text-[10px] font-mono font-semibold text-blue-500 bg-blue-500/12 border border-blue-500/25 px-2 py-0.5 rounded-full">
+        STEP 1 / 5
+      </span>
+      <button id="btnTourSkip" type="button" class="text-xs hover:underline" style="color: var(--text-muted);">跳过导览</button>
+    </div>
+    <h3 id="tourTitle" class="text-sm font-semibold mb-1.5"></h3>
+    <p id="tourDesc" class="text-xs leading-relaxed mb-3.5" style="color: var(--text-secondary);"></p>
+    <div class="flex items-center justify-between gap-2">
+      <div id="tourDots" class="flex items-center gap-1.5"></div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnTourPrev" type="button" class="vp-btn vp-btn-secondary px-2.5 py-1.5 text-xs">上一步</button>
+        <button id="btnTourNext" type="button" class="vp-btn vp-btn-primary px-3 py-1.5 text-xs font-semibold">下一步</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 离屏像素计算画布 -->
+  <canvas id="analysisCanvas" class="hidden"></canvas>
